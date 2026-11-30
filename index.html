@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Typing Rush</title>
+<style>
+:root{color-scheme:dark;--bg:#10172b;--panel:#1c3151;--cyan:#65d9ff;--muted:#9cb6dc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#243d68,#10172b 58%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;display:grid;place-items:center;padding:18px}
+.app{width:min(100%,620px);background:#121d33;border:1px solid #355276;border-radius:24px;padding:22px;box-shadow:0 20px 60px #0008}
+header{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:2px}
+.logo{text-align:center;margin:24px 0 8px;font-weight:1000;font-size:clamp(42px,12vw,68px);line-height:.9;letter-spacing:3px;text-shadow:0 0 24px #39bfff88}
+.logo span{display:block;color:var(--cyan)}
+.tag{text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;margin:14px 0 24px}
+.panel{background:var(--panel);border:1px solid #42648b;border-radius:18px;padding:18px;margin:14px 0}
+button{border:0;border-radius:14px;padding:15px 20px;font-size:17px;font-weight:800;color:white;background:linear-gradient(100deg,#087cc4,#315de0);width:100%;cursor:pointer}
+button:active{transform:scale(.98)}.secondary{background:#304766;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px}.stats strong{font-size:28px}
+.word{font-size:clamp(30px,9vw,48px);font-weight:900;letter-spacing:1px;text-align:center;overflow-wrap:anywhere;padding:22px 4px;color:var(--cyan)}
+input{width:100%;padding:16px;border:2px solid #53749a;border-radius:12px;background:#0c1526;color:#fff;font-size:22px;text-align:center;outline:none}
+input:focus{border-color:var(--cyan)}.hint{text-align:center;color:var(--muted);font-size:13px}
+.bar{height:8px;background:#385779;border-radius:9px;overflow:hidden;margin-top:14px}.fill{height:100%;width:100%;background:var(--cyan);transition:width .2s}
+.hidden{display:none!important}.result{text-align:center;font-size:34px;font-weight:900;color:var(--cyan)}
+footer{text-align:center;color:#8299b9;font-size:11px;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="app">
+<header><b>⚡ TYPING RUSH</b><span>ENGLISH CHALLENGE</span></header>
+<section id="home">
+<div class="logo"><span>TYPING</span>RUSH</div>
+<div class="tag">THE ULTIMATE KEYBOARD CHALLENGE</div>
+<div class="panel">
+<p style="text-align:center;color:var(--muted)">60 SECONDS · LEVEL UP AS YOU PLAY</p>
+<p style="text-align:center">Start with easy words. Keep going to reach EXTREME!</p>
+<button id="start">▶ START GAME</button>
+</div>
+<p class="hint">Best score: <b id="bestHome">0</b></p>
+</section>
+<section id="game" class="hidden">
+<div class="stats panel">
+<div><small>SCORE</small><strong id="score">0</strong></div>
+<div><small>TIME</small><strong id="time">60</strong></div>
+<div><small>LEVEL</small><strong id="level">1</strong></div>
+</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="panel">
+<p class="hint">TYPE THIS WORD</p>
+<div class="word" id="word">cat</div>
+<input id="entry" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word here">
+<p class="hint" id="feedback">Press Enter after typing</p>
+</div>
+<p class="hint">Combo: <b id="combo">0</b>　 Correct: <b id="correct">0</b></p>
+<button id="end" class="secondary">END GAME</button>
+</section>
+<section id="result" class="hidden">
+<div class="logo" style="font-size:44px"><span>TIME</span>UP!</div>
+<div class="panel">
+<p class="hint">YOUR SCORE</p><div class="result" id="finalScore">0</div>
+<p class="hint">Correct words: <b id="finalCorrect">0</b></p>
+<p class="hint">Best score: <b id="bestResult">0</b></p>
+</div>
+<button id="again">↻ PLAY AGAIN</button>
+<button id="homeBtn" class="secondary">TITLE SCREEN</button>
+</section>
+<footer>TYPE FAST · GET POINTS · BE THE BEST</footer>
+</main>
+<script>
+const sets=[
+["cat","apple","school","banana","friend","water","music","green","happy","table"],
+["computer","elephant","beautiful","adventure","important","holiday","picture","mountain","keyboard","sunshine"],
+["technology","environment","imagination","communication","discovery","wonderful","knowledge","challenge","excellent","mysterious"],
+["responsibility","determination","misunderstanding","unforgettable","extraordinary","opportunity","concentration","international","independent","achievement"]
+];
+const $=id=>document.getElementById(id);
+let score=0,time=60,combo=0,correct=0,level=0,word="",timer=null,playing=false;
+let best=Number(localStorage.getItem("typingRushBest")||0);
+function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function updateBest(){$("bestHome").textContent=best}
+function nextWord(){
+ const pool=sets[Math.min(level,3)]; word=pool[Math.floor(Math.random()*pool.length)];
+ $("word").textContent=word;$("level").textContent=level+1;$("entry").value="";$("entry").focus();
+}
+function start(){
+ clearInterval(timer);score=0;time=60;combo=0;correct=0;level=0;playing=true;
+ $("score").textContent=score;$("time").textContent=time;$("combo").textContent=combo;$("correct").textContent=correct;$("feedback").textContent="Press Enter after typing";show("game");nextWord();
+ timer=setInterval(()=>{time--;$("time").textContent=time;$("fill").style.width=(time/60*100)+"%";if(time<=0)finish()},1000);
+}
+function submit(){
+ if(!playing)return;
+ const value=$("entry").value.trim().toLowerCase();
+ if(value===word){
+  correct++;combo++;score+=10+Math.min(combo-1,10)*2;
+  if(correct%5===0&&level<3)level++;
+  $("feedback").textContent="✓ Correct! +" +(10+Math.min(combo-1,10)*2)+" points";
+  $("score").textContent=score;$("combo").textContent=combo;$("correct").textContent=correct;nextWord();
+ }else{
+  combo=0;$("combo").textContent=combo;$("feedback").textContent="Not quite — try again!";
+  $("entry").select();
+ }
+}
+function finish(){
+ if(!playing)return;playing=false;clearInterval(timer);
+ if(score>best){best=score;localStorage.setItem("typingRushBest",best)}
+ $("finalScore").textContent=score;$("finalCorrect").textContent=correct;$("bestResult").textContent=best;updateBest();show("result");
+}
+$("start").addEventListener("click",start);$("again").addEventListener("click",start);$("end").addEventListener("click",finish);$("homeBtn").addEventListener("click",()=>{updateBest();show("home")});
+$("entry").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+updateBest();
+</script>
+</body>
+</html>
