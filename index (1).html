@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b24">
+<title>ASTRAL TYPING</title>
+<style>
+:root{--cyan:#8cf5ff;--gold:#ffe5a0;--ink:#080b24}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f4f6ff;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:radial-gradient(ellipse at 50% 10%,#28356d 0%,#11183e 38%,#07091d 78%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 78% 22%,#aafaff 50%,transparent 60%),radial-gradient(2px 2px at 64% 76%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 24% 83%,#d7c5ff 50%,transparent 60%),radial-gradient(1px 1px at 90% 60%,#fff 50%,transparent 60%);background-size:230px 210px;opacity:.75}
+.wrap{width:min(720px,94vw);margin:auto;padding:24px 0 40px;position:relative}
+.panel{background:linear-gradient(145deg,rgba(25,35,82,.88),rgba(9,13,39,.94));border:1px solid rgba(140,245,255,.28);border-radius:24px;padding:24px;box-shadow:0 0 35px #4b65b633,inset 0 0 25px #8cf5ff0b}
+h1{font-size:clamp(34px,9vw,62px);letter-spacing:.12em;margin:10px 0;color:#eafcff;text-shadow:0 0 10px #8cf5ff,0 0 30px #6a8dff;line-height:1.15}
+.sub{color:#b9d8ff;letter-spacing:.25em;font-size:12px}
+.orb{font-size:54px;filter:drop-shadow(0 0 18px #8cf5ff);margin:8px}
+button{border:1px solid #9bf6ff;background:linear-gradient(100deg,#4b78c9,#7055ad);color:white;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:800;box-shadow:0 0 18px #75dfff55;cursor:pointer}
+button:active{transform:scale(.98)}button.secondary{background:#17234b;border-color:#6576bb}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:#101a42;border:1px solid #5366a566;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold)}
+.stat small{color:#b8c9ed}
+#prompt{font-size:clamp(28px,7vw,44px);font-weight:900;letter-spacing:.08em;margin:18px 0 5px;color:#fff;text-shadow:0 0 14px #7deaff}
+#english{color:#9feaff;font-size:15px;letter-spacing:.12em}
+#typed{min-height:28px;color:#ffe5a0;font-size:19px;letter-spacing:.1em;margin:12px}
+#entry{width:100%;font-size:20px;text-align:center;padding:14px;border-radius:12px;border:1px solid #89eaff;background:#080f2d;color:#fff;outline:none}
+#entry:focus{box-shadow:0 0 0 3px #8cf5ff33}
+.hint{font-size:13px;color:#b9c9ec;line-height:1.7}
+.hidden{display:none!important}
+.list{display:grid;gap:9px;text-align:left;margin-top:16px}
+.item{background:#101a42;border:1px solid #5267a066;padding:12px;border-radius:12px}
+.item strong{color:#ffe5a0}
+.tag{display:inline-block;border:1px solid #8cf5ff66;color:#bafaff;border-radius:99px;padding:4px 10px;font-size:12px;margin:3px}
+.good{color:#9cffd0}.bad{color:#ff9cba}
+@media(max-width:430px){.panel{padding:18px}.stats{gap:5px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="titleScreen" class="panel" style="text-align:center">
+ <div class="orb">✧</div><div class="sub">A JOURNEY THROUGH THE STARS</div>
+ <h1>ASTRAL<br>TYPING</h1>
+ <p style="color:#d8e5ff">星々をめぐる、タイピングの旅。</p>
+ <p class="hint">正しい文字だけを入力して、神秘のステージを進もう。</p>
+ <div class="row">
+  <button id="startBtn">冒険をはじめる / START</button>
+  <button class="secondary" id="titlesBtn">称号コレクション</button>
+ </div>
+ <p class="hint" style="margin-top:20px">全ステージ制覇を目指そう！</p>
+</section>
+
+<section id="gameScreen" class="panel hidden" style="text-align:center">
+ <div class="sub">ASTRAL TYPING QUEST</div>
+ <h2 id="stageName" style="color:#c8f7ff;margin:8px">STAGE 1</h2>
+ <div class="tag" id="stageTag">星明かりの草原</div>
+ <div class="stats">
+  <div class="stat"><small>スコア</small><b id="score">0</b></div>
+  <div class="stat"><small>のこり時間</small><b id="time">60</b></div>
+  <div class="stat"><small>コンボ</small><b id="combo">0</b></div>
+ </div>
+ <div class="hint">上の言葉を見て、下の英語を入力しよう！</div>
+ <div id="prompt">ほし</div><div id="english">star</div>
+ <div id="typed"></div>
+ <input id="entry" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに英語を入力">
+ <p id="message" class="hint">正しい文字だけ入力できるよ。</p>
+ <div class="row"><button class="secondary" id="quitBtn">やめる</button></div>
+</section>
+
+<section id="resultScreen" class="panel hidden" style="text-align:center">
+ <div class="orb">✦</div><h2>冒険の記録</h2>
+ <div class="stats">
+  <div class="stat"><small>スコア</small><b id="finalScore">0</b></div>
+  <div class="stat"><small>正解数</small><b id="finalCorrect">0</b></div>
+  <div class="stat"><small>到達ステージ</small><b id="finalStage">1</b></div>
+ </div>
+ <h3 id="earnedTitle" style="color:#ffe5a0"></h3>
+ <div class="row"><button id="againBtn">もう一度遊ぶ</button><button class="secondary" id="homeBtn">タイトルへ</button><button class="secondary" id="resultTitlesBtn">称号を見る</button></div>
+</section>
+
+<section id="collectionScreen" class="panel hidden" style="text-align:center">
+ <h2>✧ 称号コレクション ✧</h2>
+ <p class="hint">冒険で手に入れた称号がここに並ぶよ。</p>
+ <div id="titleList" class="list"></div>
+ <div class="row"><button class="secondary" id="backBtn">戻る</button></div>
+</section>
+</div>
+<script>
+const words=[
+ {ja:"ほし",en:"star"},{ja:"つき",en:"moon"},{ja:"ひかり",en:"light"},{ja:"そら",en:"sky"},{ja:"ゆめ",en:"dream"},
+ {ja:"ひみつ",en:"secret"},{ja:"まほう",en:"magic"},{ja:"せいざ",en:"constellation"},{ja:"きせき",en:"miracle"},{ja:"うちゅう",en:"universe"},
+ {ja:"こうせき",en:"crystal"},{ja:"しんぴ",en:"mystery"},{ja:"りゅうせい",en:"meteor"},{ja:"てんくう",en:"heaven"},{ja:"むげん",en:"infinity"},
+ {ja:"ぼうけん",en:"adventure"},{ja:"でんせつ",en:"legend"},{ja:"ぎんが",en:"galaxy"},{ja:"えいえん",en:"eternal"},{ja:"かがやき",en:"brilliance"}
+];
+const stages=[
+ {name:"STAGE 1",ja:"星明かりの草原",desc:"はじまりの言葉"},
+ {name:"STAGE 2",ja:"月影の森",desc:"少し長い言葉"},
+ {name:"STAGE 3",ja:"水晶の神殿",desc:"神秘の言葉"},
+ {name:"STAGE 4",ja:"銀河の回廊",desc:"むずかしい言葉"}
+];
+const titleDefs=[
+ {id:"beginner",name:"星の旅人",need:0,desc:"はじめての冒険を記録した"},
+ {id:"combo",name:"流星の連打者",need:10,desc:"10コンボを達成した"},
+ {id:"score",name:"星雲の探究者",need:300,desc:"300点以上を獲得した"},
+ {id:"expert",name:"銀河の覇者",need:20,desc:"20問以上正解した"},
+ {id:"master",name:"宇宙の伝説",need:500,desc:"500点以上を獲得した"}
+];
+let score=0,correct=0,combo=0,time=60,stage=0,current=null,typed="",timer=null,maxCombo=0;
+let unlocked=JSON.parse(localStorage.getItem("astralTitles")||'["beginner"]');
+const $=id=>document.getElementById(id);
+function show(id){["titleScreen","gameScreen","resultScreen","collectionScreen"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
+function updateTitles(){
+ const earned=[];
+ titleDefs.forEach(t=>{let ok=t.id==="beginner"|| (t.id==="combo"&&maxCombo>=10)||(t.id==="score"&&score>=300)||(t.id==="expert"&&correct>=20)||(t.id==="master"&&score>=500);if(ok&&!unlocked.includes(t.id)){unlocked.push(t.id);earned.push(t.name)}});
+ localStorage.setItem("astralTitles",JSON.stringify(unlocked));return earned;
+}
+function drawWord(){
+ let pool=words.filter(w=>stage===0?w.en.length<=5:stage===1?w.en.length<=7:stage===2?w.en.length<=9:true);
+ current=pool[Math.floor(Math.random()*pool.length)];typed="";
+ $("prompt").textContent=current.ja;$("english").textContent=current.en;$("typed").textContent="";
+ $("entry").value="";$("entry").focus();
+ $("stageName").textContent=stages[stage].name;$("stageTag").textContent=stages[stage].ja;
+}
+function start(){
+ score=0;correct=0;combo=0;maxCombo=0;time=60;stage=0;
+ $("score").textContent=score;$("time").textContent=time;$("combo").textContent=combo;
+ show("gameScreen");drawWord();clearInterval(timer);
+ timer=setInterval(()=>{time--;$("time").textContent=time;if(time<=0)finish()},1000);
+}
+function finish(){
+ clearInterval(timer);let earned=updateTitles();
+ $("finalScore").textContent=score;$("finalCorrect").textContent=correct;$("finalStage").textContent=stage+1;
+ $("earnedTitle").textContent=earned.length?"新しい称号を獲得！ "+earned.join("・"):"今回の新しい称号はなし";
+ show("resultScreen");
+}
+$("entry").addEventListener("beforeinput",e=>{
+ if(!current)return;
+ if(e.inputType==="insertText"&&e.data){
+  const expected=current.en[typed.length];
+  if(e.data.toLowerCase()!==expected){e.preventDefault();$("message").textContent="その文字じゃないよ！ 正しい文字を入力してね。";$("message").className="hint bad";}
+ }
+});
+$("entry").addEventListener("input",()=>{
+ if(!current)return;
+ let value=$("entry").value.toLowerCase(), valid="";
+ for(const ch of value){if(ch===current.en[valid.length])valid+=ch;else break;}
+ if(value!==valid)$("entry").value=valid;
+ typed=valid;
+ $("typed").textContent=typed;
+ $("message").textContent="いい調子！";$("message").className="hint good";
+ if(typed===current.en){
+  correct++;combo++;maxCombo=Math.max(maxCombo,combo);score+=10+Math.min(combo,10);
+  if(correct%5===0&&stage<3){stage++;$("message").textContent="ステージアップ！ "+stages[stage].ja;}
+  $("score").textContent=score;$("combo").textContent=combo;
+  drawWord();
+ }
+});
+$("entry").addEventListener("keydown",e=>{if(e.key===" "){e.preventDefault()}});
+$("startBtn").onclick=start;
+$("quitBtn").onclick=finish;
+$("againBtn").onclick=start;
+$("homeBtn").onclick=()=>show("titleScreen");
+$("titlesBtn").onclick=()=>{renderTitles();show("collectionScreen")};
+$("resultTitlesBtn").onclick=()=>{renderTitles();show("collectionScreen")};
+$("backBtn").onclick=()=>show("titleScreen");
+function renderTitles(){
+ $("titleList").innerHTML="";
+ titleDefs.forEach(t=>{let got=unlocked.includes(t.id);let div=document.createElement("div");div.className="item";div.innerHTML=`<strong>${got?"✧ "+t.name:"？？？"}</strong><div class="hint">${got?t.desc:"まだ獲得していない称号"}</div>`;$("titleList").appendChild(div)});
+}
+</script>
+</body>
+</html>
